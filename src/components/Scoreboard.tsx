@@ -1,19 +1,21 @@
 'use client';
 
 import { memo, useMemo } from 'react';
-import type { RoundScore } from '@/lib/types';
+import type { RoundScore, ScoringMode } from '@/lib/types';
+import { BAAZIGAR_MULTIPLIER } from '@/lib/game-logic';
 import AnimatedNumber from './AnimatedNumber';
 
 interface ScoreboardProps {
   roundScores: RoundScore[];
   scores: Record<string, number>;
   isGameOver: boolean;
+  scoringMode?: ScoringMode;
   isHost?: boolean;
   onContinue?: () => void;
   onLeave: () => void;
 }
 
-function Scoreboard({ roundScores, scores, isGameOver, isHost, onContinue, onLeave }: ScoreboardProps) {
+function Scoreboard({ roundScores, scores, isGameOver, scoringMode = 'classic', isHost, onContinue, onLeave }: ScoreboardProps) {
   // Sort by total score descending
   const sorted = useMemo(
     () => [...roundScores].sort((a, b) => b.totalScore - a.totalScore),
@@ -22,9 +24,14 @@ function Scoreboard({ roundScores, scores, isGameOver, isHost, onContinue, onLea
 
   return (
     <div className="bg-gray-900/90 rounded-xl p-4 max-w-md mx-auto">
-      <h2 className="text-white text-xl font-bold text-center mb-4">
+      <h2 className={`text-white text-xl font-bold text-center ${scoringMode === 'baazigar' ? 'mb-1' : 'mb-4'}`}>
         {isGameOver ? 'Final Scores' : 'Round Scores'}
       </h2>
+      {scoringMode === 'baazigar' && (
+        <p className="text-orange-300/80 text-xs text-center mb-4">
+          Baazigar scoring · 10 + {BAAZIGAR_MULTIPLIER} × bid
+        </p>
+      )}
 
       <table className="w-full text-white text-sm">
         <thead>

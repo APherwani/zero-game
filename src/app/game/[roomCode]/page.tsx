@@ -164,6 +164,7 @@ export default function GamePage() {
             roundScores={gameState.roundScores}
             scores={gameState.scores}
             isGameOver={gameState.phase === 'gameOver'}
+            scoringMode={gameState.scoringMode}
             isHost={gameState.playerId === gameState.hostId}
             onContinue={gameState.phase === 'roundEnd' && gameState.playerId === gameState.hostId ? continueRound : undefined}
             onLeave={handleLeave}

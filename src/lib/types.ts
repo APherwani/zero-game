@@ -21,6 +21,10 @@ export type GamePhase = 'lobby' | 'bidding' | 'playing' | 'tricksEntry' | 'round
 
 export type GameMode = 'digital' | 'inPerson';
 
+// How a made bid is scored. 'classic': 10 + bid. 'baazigar': 10 + bid × BAAZIGAR_MULTIPLIER,
+// which rewards bidding (and making) more tricks instead of playing it safe at 0.
+export type ScoringMode = 'classic' | 'baazigar';
+
 export interface TrickCard {
   card: Card;
   playerId: string;
@@ -50,6 +54,7 @@ export interface Spectator {
 export interface GameState {
   roomId: string;
   mode: GameMode;
+  scoringMode: ScoringMode;
   players: Player[];
   spectators: Spectator[];
   phase: GamePhase;
@@ -93,6 +98,7 @@ export interface VoiceTrack {
 export interface ClientGameState {
   roomId: string;
   mode: GameMode;
+  scoringMode: ScoringMode;
   playerId: string;
   isSpectator: boolean;
   players: ClientPlayer[];

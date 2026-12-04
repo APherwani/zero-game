@@ -38,6 +38,10 @@ Players bid in order, starting to the left of the dealer. Each player bids how m
 - **Incorrect bid:** Score = 0 for that round
 - The player with the highest cumulative score after all rounds wins.
 
+#### Baazigar mode
+
+The host can switch a room to **Baazigar** scoring in the lobby before the game starts. A correct bid scores **10 + 5 × your bid** (bid 0 = 10, bid 3 = 25; the multiplier is `BAAZIGAR_MULTIPLIER` in `src/lib/game-logic.ts`), and a miss still scores 0. Each extra trick you bid is worth far more, so playing it safe at 0 stops being the default.
+
 ## Getting Started
 
 ### Prerequisites

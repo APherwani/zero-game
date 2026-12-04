@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useGameSocket } from '@/hooks/useGameSocket';
 import VoiceChat from '@/components/VoiceChat';
+import ScoringModePicker from '@/components/ScoringModePicker';
 const ROOM_GONE_RE = /expired|doesn’t exist|Player not found/i;
 
 export default function LobbyPage() {
@@ -13,7 +14,7 @@ export default function LobbyPage() {
   const roomCode = params.roomCode as string;
 
   const { send, subscribe, connected, disconnect } = useWebSocket(roomCode);
-  const { gameState, error, startGame, addBot, removeBot, rejoinRoom, addPlayer, removePlayer } = useGameSocket(send, subscribe);
+  const { gameState, error, startGame, setScoringMode, addBot, removeBot, rejoinRoom, addPlayer, removePlayer } = useGameSocket(send, subscribe);
 
   // On mount, try to rejoin if we have stored session
   useEffect(() => {
@@ -203,6 +204,14 @@ export default function LobbyPage() {
               ))}
             </div>
           </div>
+        )}
+
+        {gameState && (
+          <ScoringModePicker
+            scoringMode={gameState.scoringMode ?? 'classic'}
+            canEdit={isHost && !isSpectator}
+            onChange={setScoringMode}
+          />
         )}
 
         {!connected && (

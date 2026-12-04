@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { BAAZIGAR_MULTIPLIER, scoreBid } from '@/lib/game-logic';
 
 const SECTIONS = [
   {
@@ -158,6 +159,15 @@ const SECTIONS = [
         <p>
           After all rounds, the player with the <strong>highest total score wins</strong>.
         </p>
+        <div className="bg-orange-500/10 border border-orange-500/30 rounded-lg p-3 text-sm">
+          <div className="text-orange-300 font-semibold">Baazigar mode</div>
+          <div className="text-orange-100/80 mt-1">
+            The host can switch the room to Baazigar scoring in the lobby. A correct bid scores{' '}
+            <strong>10 + {BAAZIGAR_MULTIPLIER} × your bid</strong>, so bidding 3 and making it is worth{' '}
+            {scoreBid(3, 3, 'baazigar')} instead of {scoreBid(3, 3)}. A bid of 0 still scores {scoreBid(0, 0, 'baazigar')},
+            and a miss still scores 0. Big bids, big risk.
+          </div>
+        </div>
       </div>
     ),
   },
@@ -169,7 +179,7 @@ const SECTIONS = [
         <div className="space-y-3">
           <div className="bg-white/5 rounded-lg p-3">
             <div className="font-semibold text-white">Bidding zero is safe</div>
-            <div className="text-white/60 text-sm mt-1">You still get 10 points, and avoiding tricks is often easier than winning them.</div>
+            <div className="text-white/60 text-sm mt-1">You still get 10 points, and avoiding tricks is often easier than winning them. (In Baazigar mode, a made bid of even 1 or 2 is worth a lot more, so don&apos;t hide at zero.)</div>
           </div>
           <div className="bg-white/5 rounded-lg p-3">
             <div className="font-semibold text-white">Watch the trump suit</div>
