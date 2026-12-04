@@ -2,6 +2,7 @@
 
 import type { ClientGameState } from '@/lib/types';
 import TrumpDisplay from './TrumpDisplay';
+import { BAAZIGAR_MULTIPLIER } from '@/lib/game-logic';
 
 interface GameHeaderProps {
   gameState: ClientGameState;
@@ -16,13 +17,24 @@ export default function GameHeader({ gameState, muted, onToggleMute }: GameHeade
           there's room for the trump card to breathe on the right. The
           room code lives on the share/invite link in the lobby; once
           you're in the game it's just visual noise. */}
-      <div className="text-white/90 text-xs leading-none whitespace-nowrap">
-        <span className="font-semibold">Round {gameState.roundNumber}</span>
-        <span className="text-white/50"> / {gameState.totalRounds}</span>
-        <span className="text-white/40"> · {gameState.cardsPerRound} cards</span>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 text-white/90 text-xs leading-none">
+        <span className="whitespace-nowrap">
+          <span className="font-semibold">Round {gameState.roundNumber}</span>
+          <span className="text-white/50"> / {gameState.totalRounds}</span>
+          <span className="text-white/40"> · {gameState.cardsPerRound} cards</span>
+        </span>
+        {/* Wraps under the round info on very narrow phones instead of overflowing. */}
+        {gameState.scoringMode === 'baazigar' && (
+          <span
+            className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide bg-orange-500/20 text-orange-300 px-1.5 py-0.5 rounded"
+            title={`Baazigar scoring: 10 + ${BAAZIGAR_MULTIPLIER} × bid`}
+          >
+            Baazigar
+          </span>
+        )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {gameState.mode === 'digital' && <TrumpDisplay trumpCard={gameState.trumpCard} />}
         {onToggleMute && (
           <button

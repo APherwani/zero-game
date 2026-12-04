@@ -3,7 +3,7 @@
 import { memo, useMemo, useState } from 'react';
 import type { ClientGameState } from '@/lib/types';
 import type { SoundManager } from '@/lib/sounds';
-import { getBlockedBid } from '@/lib/game-logic';
+import { getBlockedBid, scoreBid } from '@/lib/game-logic';
 
 interface BiddingPanelProps {
   gameState: ClientGameState;
@@ -17,6 +17,7 @@ function BiddingPanel({ gameState, onPlaceBid, sound }: BiddingPanelProps) {
   const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
 
   const isInPerson = gameState.mode === 'inPerson';
+  const isBaazigar = gameState.scoringMode === 'baazigar';
   const isHost = gameState.playerId === gameState.hostId;
   const isSpectator = gameState.isSpectator;
 
@@ -182,7 +183,8 @@ function BiddingPanel({ gameState, onPlaceBid, sound }: BiddingPanelProps) {
             {selectedBid !== null
               ? (isInPerson
                   ? `${isEditing ? 'Update' : 'Submit'} ${targetPlayer.name}'s bid: ${selectedBid}`
-                  : `Bid ${selectedBid}`)
+                  : `Bid ${selectedBid}`) +
+                (isBaazigar ? ` · worth ${scoreBid(selectedBid, selectedBid, 'baazigar')}` : '')
               : 'Select a bid'}
           </button>
 

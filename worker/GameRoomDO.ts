@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { Env } from './env';
 import type {
   GameState, Player, Card, TrickCard, RoundScore, CompletedTrick,
-  ClientGameState, ClientPlayer, GamePhase, GameMode, Suit, Spectator,
+  ClientGameState, ClientPlayer, GamePhase, GameMode, ScoringMode, Suit, Spectator,
 } from '../src/lib/types';
 import type { ClientMessage, ServerMessage, ChatMessage } from '../src/lib/ws-protocol';
 import {
@@ -46,6 +46,8 @@ export class GameRoomDO extends DurableObject<Env> {
       const stored = await ctx.storage.get<GameState>('state');
       if (!stored) return;
       this.state = stored;
+      // Rooms persisted before scoring modes existed have no scoringMode.
+      if (!this.state.scoringMode) this.state.scoringMode = 'classic';
       this.initialized = true;
       this.roomCode = stored.roomId;
 
@@ -135,6 +137,7 @@ export class GameRoomDO extends DurableObject<Env> {
           case 'join-room': return this.handleJoinRoom(server, msg.payload);
           case 'rejoin-room': return this.handleRejoinRoom(server, msg.payload);
           case 'start-game': return this.handleStartGame(server);
+          case 'set-scoring-mode': return this.handleSetScoringMode(server, msg.payload);
           case 'place-bid': return this.handlePlaceBid(server, msg.payload);
           case 'play-card': return this.handlePlayCard(server, msg.payload);
           case 'submit-tricks': return this.handleSubmitTricks(server, msg.payload);
@@ -549,6 +552,28 @@ export class GameRoomDO extends DurableObject<Env> {
     this.scheduleBotTurn();
   }
 
+  private handleSetScoringMode(ws: WebSocket, payload: { scoringMode: ScoringMode }): void {
+    const playerId = this.getPlayerIdForSocket(ws);
+    if (!playerId) return;
+
+    if (this.state.hostId !== playerId) {
+      this.sendError(ws, 'Only the host can change the scoring mode');
+      return;
+    }
+    if (this.state.phase !== 'lobby') {
+      this.sendError(ws, 'Scoring mode can only be changed before the game starts');
+      return;
+    }
+    const scoringMode = payload?.scoringMode;
+    if (scoringMode !== 'classic' && scoringMode !== 'baazigar') {
+      this.sendError(ws, 'Unknown scoring mode');
+      return;
+    }
+
+    this.state.scoringMode = scoringMode;
+    this.broadcastGameState();
+  }
+
   private handleAddBot(ws: WebSocket): void {
     const playerId = this.getPlayerIdForSocket(ws);
     if (!playerId) return;
@@ -846,6 +871,7 @@ export class GameRoomDO extends DurableObject<Env> {
     this.state = {
       roomId,
       mode,
+      scoringMode: 'classic',
       players: isDigital ? [{
         id: hostId,
         name: hostName,
@@ -1057,7 +1083,7 @@ export class GameRoomDO extends DurableObject<Env> {
 
   private endRound(): void {
     this.clearBotTimers();
-    const roundScores = scoreRound(this.state.players);
+    const roundScores = scoreRound(this.state.players, this.state.scoringMode);
 
     const roundScoreEntries: RoundScore[] = [];
     for (const player of this.state.players) {
@@ -1254,6 +1280,7 @@ export class GameRoomDO extends DurableObject<Env> {
     return {
       roomId: this.state.roomId,
       mode: this.state.mode,
+      scoringMode: this.state.scoringMode,
       playerId,
       isSpectator,
       players: clientPlayers,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import type { ClientGameState, GameMode } from '@/lib/types';
+import type { ClientGameState, GameMode, ScoringMode } from '@/lib/types';
 import type { ClientMessage, ServerMessage } from '@/lib/ws-protocol';
 import type { SoundManager } from '@/lib/sounds';
 
@@ -102,6 +102,10 @@ export function useGameSocket(
     send({ type: 'start-game' });
   }, [send]);
 
+  const setScoringMode = useCallback((scoringMode: ScoringMode) => {
+    send({ type: 'set-scoring-mode', payload: { scoringMode } });
+  }, [send]);
+
   const placeBid = useCallback((bid: number, targetPlayerId?: string) => {
     send({ type: 'place-bid', payload: { bid, targetPlayerId } });
   }, [send]);
@@ -141,6 +145,7 @@ export function useGameSocket(
     joinRoom,
     rejoinRoom,
     startGame,
+    setScoringMode,
     placeBid,
     playCard,
     submitTricks,

@@ -29,6 +29,7 @@ Zero Game is a real-time multiplayer trick-taking card game (in the style of "Oh
 - **Hook rule**: The dealer's bid cannot make the total bids equal the number of tricks in that round (so not everyone can be exactly right).
 - **Trick-taking**: Must follow lead suit if possible; otherwise play anything. Trump beats all non-trump; higher rank wins within the same suit.
 - **Scoring**: Exact bid = 10 + bid points. Miss = 0 points.
+- **Baazigar scoring** (host toggles it in the lobby; `scoringMode: 'baazigar'`): Exact bid = 10 + bid × `BAAZIGAR_MULTIPLIER` (in `src/lib/game-logic.ts`). Miss = 0. Currently 5, so bid 0 = 10, bid 3 = 25. Rewards bidding high instead of sitting on 0. Applies to both digital and in-person rooms; locked once the game starts. The value came from bot simulations: c=5 kills the timid-bid-0 edge while keeping the deal luck-neutral; c=10 made the strongest-dealt hand win ~1.56× its fair share. Bots use the same `decideBid` in both modes; at c=5 its honest trick estimate is already close to EV-optimal.
 - **Winner**: Highest cumulative score after all rounds.
 
 ---
@@ -60,6 +61,7 @@ zero-game/
 │   │   └── globals.css               # Global styles
 │   ├── components/
 │   │   ├── BiddingPanel.tsx          # Bid selection UI with hook rule enforcement
+│   │   ├── ScoringModePicker.tsx     # Lobby toggle: Classic vs Baazigar scoring
 │   │   ├── Card.tsx                  # Single card rendering
 │   │   ├── GameHeader.tsx            # Round/trump info bar
 │   │   ├── Hand.tsx                  # Player's hand (swipe-up-to-play)

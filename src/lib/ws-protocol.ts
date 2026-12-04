@@ -1,4 +1,4 @@
-import type { ClientGameState, GameMode } from './types';
+import type { ClientGameState, GameMode, ScoringMode } from './types';
 
 // ── Client → Server ─────────────────────────────────────────────────
 
@@ -7,6 +7,7 @@ export type ClientMessage =
   | { type: 'join-room'; payload: { roomCode: string; playerName: string } }
   | { type: 'rejoin-room'; payload: { roomCode: string; playerId: string } }
   | { type: 'start-game' }
+  | { type: 'set-scoring-mode'; payload: { scoringMode: ScoringMode } }
   | { type: 'place-bid'; payload: { bid: number; targetPlayerId?: string } }
   | { type: 'play-card'; payload: { cardId: string } }
   | { type: 'submit-tricks'; payload: { tricks: number; targetPlayerId?: string } }
